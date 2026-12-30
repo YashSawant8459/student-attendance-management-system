@@ -62,6 +62,7 @@ public class SecurityConfig {
 
         configuration.setAllowedOrigins(List.of(
             "http://localhost:5173",
+            "https://student-attendance-system-lake-three.vercel.app",
             "https://student-attendance-sys-git-f2942c-student-attendance-management.vercel.app"
         ));
 
