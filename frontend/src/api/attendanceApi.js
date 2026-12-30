@@ -1,33 +1,29 @@
-
-import axios from 'axios';
-
-const API_URL = 'http://localhost:8080/api/attendance';
-
-const apiClient = axios.create({
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 10000,
-});
+import apiClient from './apiClient';
 
 // Get attendance records for a lecture
 export const getLectureAttendance = async (lectureId) => {
   const response = await apiClient.get(
-    `${API_URL}/lecture/${lectureId}/students`
+    `/attendance/lecture/${lectureId}/students`
   );
   return Array.isArray(response.data) ? response.data : [];
 };
 
 // Mark attendance for multiple students
 export const markBulkAttendance = async (attendanceData) => {
-  const response = await apiClient.post(`${API_URL}/bulk`, attendanceData);
+  const response = await apiClient.post('/attendance/bulk', attendanceData);
   return response.data;
 };
 
 // Get a student's attendance percentage for a subject
 export const getAttendancePercentage = async (studentId, subjectId) => {
-  const response = await apiClient.get(`${API_URL}/percentage`, {
+  const response = await apiClient.get('/attendance/percentage', {
     params: { studentId, subjectId },
   });
   return response.data;
+};
+
+// Get the logged-in student's own attendance
+export const getMyAttendance = async () => {
+  const response = await apiClient.get('/attendance/my');
+  return Array.isArray(response.data) ? response.data : [];
 };

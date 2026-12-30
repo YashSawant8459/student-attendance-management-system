@@ -1,6 +1,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
+import LoginPage from './components/LoginPage';
+import { loginUser } from './api/authApi';
 
 import {
   createStudent,
@@ -33,7 +35,7 @@ import YearChart from './components/YearChart';
 import SubjectsPage from './components/Subjects/SubjectsPage';
 import LecturesPage from './components/lectures/LecturesPage';
 import AttendancePage from './components/attendance/AttendancePage';
-
+import MyAttendancePage from './components/attendance/MyAttendancePage';
 import {
   getDepartmentStats,
   getRecentStudents,
@@ -42,8 +44,22 @@ import {
 } from './utils/studentUtils';
 
 function App() {
+  const [authToken, setAuthToken] = useState(
+    () => sessionStorage.getItem('authToken')
+  );
+
+  const [user, setUser] = useState(() => {
+    const savedUser = sessionStorage.getItem('authUser');
+    return savedUser ? JSON.parse(savedUser) : null;
+  });
+
+  const [loginError, setLoginError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
   const [students, setStudents] = useState([]);
-  const [activeView, setActiveView] = useState('dashboard');
+  const [activeView, setActiveView] = useState(() =>
+  user?.role === 'STUDENT' ? 'attendance' : 'dashboard'
+);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -66,6 +82,49 @@ function App() {
   const [toasts, setToasts] = useState([]);
   const toastTimersRef = useRef(new Map());
 
+  const handleLogin = async (username, password) => {
+    setIsLoggingIn(true);
+    setLoginError('');
+  
+    try {
+      const data = await loginUser(username, password);
+  
+      sessionStorage.setItem('authToken', data.token);
+      sessionStorage.setItem(
+        'authUser',
+        JSON.stringify({
+          username: data.username,
+          role: data.role,
+        })
+      );
+  
+      setAuthToken(data.token);
+      setUser({
+        username: data.username,
+        role: data.role,
+      });
+    } catch (error) {
+      setLoginError(
+        error.response?.data?.message ||
+        error.response?.data?.error ||
+        'Invalid username or password. Please try again.'
+      );
+    } finally {
+      setIsLoggingIn(false);
+    }
+  };
+  
+  const handleLogout = () => {
+    sessionStorage.removeItem('authToken');
+    sessionStorage.removeItem('authUser');
+  
+    setAuthToken(null);
+    setUser(null);
+    setStudents([]);
+    setActiveView('dashboard');
+    setLoadError('');
+    setLoginError('');
+  };
   const dismissToast = useCallback((id) => {
     const timer = toastTimersRef.current.get(id);
 
@@ -103,11 +162,27 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
-
+  
     const loadInitialStudents = async () => {
+      if (!authToken || !user) {
+        setStudents([]);
+        setIsLoading(false);
+        return;
+      }
+      
+      if (user.role === 'STUDENT') {
+        setStudents([]);
+        setConnectionStatus('connected');
+        setIsLoading(false);
+        return;
+      }
+ 
+  
+      setIsLoading(true);
+  
       try {
         const data = await getStudents();
-
+  
         if (!cancelled) {
           setStudents(data);
           setLoadError('');
@@ -115,7 +190,7 @@ function App() {
         }
       } catch (error) {
         console.error('Failed to load students:', error);
-
+  
         if (!cancelled) {
           setLoadError(
             getApiErrorMessage(
@@ -131,13 +206,13 @@ function App() {
         }
       }
     };
-
+  
     loadInitialStudents();
-
+  
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authToken, user]);
 
   const refreshStudents = useCallback(
     async ({ silent = false } = {}) => {
@@ -323,6 +398,16 @@ function App() {
 
   const currentPage = pageMeta[activeView] || pageMeta.dashboard;
 
+  if (!authToken || !user) {
+    return (
+      <LoginPage
+        onLogin={handleLogin}
+        isLoading={isLoggingIn}
+        error={loginError}
+      />
+    );
+  }
+  
   return (
     <div className="app-shell">
       <Sidebar
@@ -333,11 +418,14 @@ function App() {
         connectionStatus={connectionStatus}
         isOpen={isSidebarOpen}
         onClose={() => setIsSidebarOpen(false)}
+        role={user.role}
+        onLogout={handleLogout}
       />
 
       <div className="main-area">
         <Topbar
           title={currentPage.title}
+          role={user.role}
           subtitle={currentPage.subtitle}
           searchQuery={searchQuery}
           onSearchChange={handleTopbarSearchChange}
@@ -446,6 +534,7 @@ function App() {
 
               <RecentStudents
                 students={recentStudents}
+                role={user.role}
                 isLoading={isLoading}
                 onViewAll={() => setActiveView('students')}
                 onEdit={openEditModal}
@@ -473,6 +562,7 @@ function App() {
               <StudentTable
                 students={students}
                 isLoading={isLoading}
+                role={user.role}
                 searchQuery={searchQuery}
                 onSearchChange={setSearchQuery}
                 departmentFilter={departmentFilter}
@@ -491,7 +581,12 @@ function App() {
 
           {activeView === 'lectures' && <LecturesPage />}
 
-          {activeView === 'attendance' && <AttendancePage />}
+          {activeView === 'attendance' &&
+  (user.role === 'STUDENT' ? (
+    <MyAttendancePage />
+  ) : (
+    <AttendancePage />
+  ))}
         </main>
       </div>
 

@@ -29,6 +29,7 @@ function StudentTable({
   onEdit,
   onDelete,
   onAdd,
+  role,
 }) {
   const [sortConfig, setSortConfig] = useState({ key: 'id', direction: 'desc' });
 
@@ -170,7 +171,9 @@ function StudentTable({
                 <th>Roll Number</th>
                 <th>Department</th>
                 <th>Year</th>
-                <th className="th-actions">Actions</th>
+                {role === 'ADMIN' && (
+  <th className="th-actions">Actions</th>
+)}
               </tr>
             </thead>
             <tbody>
@@ -269,7 +272,9 @@ function StudentTable({
                     Year {renderSortIndicator('year')}
                   </button>
                 </th>
-                <th className="th-actions">Actions</th>
+                {role === 'ADMIN' && (
+  <th className="th-actions">Actions</th>
+)}
               </tr>
             </thead>
             <tbody>
@@ -313,6 +318,7 @@ function StudentTable({
                     <td>
                       <span className="year-pill">{formatYearLabel(student.year)}</span>
                     </td>
+                    {role === 'ADMIN' && (
                     <td>
                       <div className="actions-cell">
                         <button
@@ -324,6 +330,7 @@ function StudentTable({
                         >
                           <EditIcon size={15} />
                         </button>
+
                         <button
                           type="button"
                           className="icon-btn delete"
@@ -335,6 +342,7 @@ function StudentTable({
                         </button>
                       </div>
                     </td>
+                  )}
                   </tr>
                 );
               })}

@@ -6,7 +6,7 @@ import {
 } from '../utils/studentUtils';
 import { ArrowRightIcon, EditIcon, PlusIcon, UsersIcon } from './Icons';
 
-function RecentStudents({ students, isLoading, onViewAll, onEdit, onAdd }) {
+function RecentStudents({ students, isLoading, onViewAll, onEdit, onAdd, role }) {
   return (
     <section className="card">
       <div className="card-header">
@@ -68,7 +68,7 @@ function RecentStudents({ students, isLoading, onViewAll, onEdit, onAdd }) {
                 <th>Roll Number</th>
                 <th>Department</th>
                 <th>Year</th>
-                <th className="th-actions">Action</th>
+                {role === 'ADMIN' && <th className="th-actions">Action</th>}
               </tr>
             </thead>
             <tbody>
@@ -111,6 +111,7 @@ function RecentStudents({ students, isLoading, onViewAll, onEdit, onAdd }) {
                     <td>
                       <span className="year-pill">{formatYearLabel(student.year)}</span>
                     </td>
+                    {role === 'ADMIN' && (
                     <td>
                       <div className="actions-cell">
                         <button
@@ -124,6 +125,7 @@ function RecentStudents({ students, isLoading, onViewAll, onEdit, onAdd }) {
                         </button>
                       </div>
                     </td>
+                  )}
                   </tr>
                 );
               })}

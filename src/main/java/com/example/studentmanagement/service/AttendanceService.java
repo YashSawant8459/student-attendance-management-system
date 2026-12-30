@@ -42,6 +42,10 @@ public class AttendanceService {
         return attendanceRepository.findAll();
     }
 
+    public List<Attendance> getAttendanceByStudent(Integer studentId) {
+        return attendanceRepository.findByStudent_Id(studentId);
+    }
+    
     public Attendance markAttendance(Attendance attendance) {
         return attendanceRepository.save(attendance);
     }

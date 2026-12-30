@@ -1,29 +1,19 @@
-
-import axios from 'axios';
-
-const API_URL = 'http://localhost:8080/api/lectures';
-
-const apiClient = axios.create({
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  timeout: 10000,
-});
+import apiClient from './apiClient';
 
 // Get all lectures
 export const getLectures = async () => {
-  const response = await apiClient.get(API_URL);
+  const response = await apiClient.get('/lectures');
   return Array.isArray(response.data) ? response.data : [];
 };
 
 // Create a lecture
 export const createLecture = async (lectureData) => {
-  const response = await apiClient.post(API_URL, lectureData);
+  const response = await apiClient.post('/lectures', lectureData);
   return response.data;
 };
 
 // Delete a lecture
 export const deleteLecture = async (id) => {
-  const response = await apiClient.delete(`${API_URL}/${id}`);
+  const response = await apiClient.delete(`/lectures/${id}`);
   return response.data;
 };

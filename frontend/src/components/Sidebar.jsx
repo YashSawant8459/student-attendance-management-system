@@ -1,4 +1,3 @@
-
 import {
   CloseIcon,
   GraduationCapIcon,
@@ -15,6 +14,8 @@ function Sidebar({
   connectionStatus,
   isOpen,
   onClose,
+  role,
+  onLogout,
 }) {
   const statusLabel =
     connectionStatus === 'connected'
@@ -23,10 +24,25 @@ function Sidebar({
         ? 'Backend Offline'
         : 'Connecting...';
 
+  const isAdmin = role === 'ADMIN';
+  const isTeacher = role === 'TEACHER';
+  const isStudent = role === 'STUDENT';
+
   const navigate = (view) => {
     onNavigate(view);
     onClose();
   };
+
+  const navItem = (view, label, icon) => (
+    <button
+      type="button"
+      className={`nav-item ${activeView === view ? 'active' : ''}`}
+      onClick={() => navigate(view)}
+    >
+      <span className="nav-icon">{icon}</span>
+      <span className="nav-item-label">{label}</span>
+    </button>
+  );
 
   return (
     <>
@@ -46,7 +62,7 @@ function Sidebar({
           <button
             type="button"
             className="brand-link"
-            onClick={() => navigate('dashboard')}
+            onClick={() => navigate(isStudent ? 'attendance' : 'dashboard')}
           >
             <div className="brand-logo">
               <GraduationCapIcon size={21} />
@@ -70,71 +86,41 @@ function Sidebar({
         <nav className="sidebar-nav">
           <span className="sidebar-section-label">Menu</span>
 
-          <button
-            type="button"
-            className={`nav-item ${activeView === 'dashboard' ? 'active' : ''}`}
-            onClick={() => navigate('dashboard')}
-          >
-            <span className="nav-icon">
-              <LayoutDashboardIcon size={18} />
-            </span>
-            <span className="nav-item-label">Dashboard</span>
-          </button>
+          {(isAdmin || isTeacher) && (
+            <>
+              {navItem('dashboard', 'Dashboard', <LayoutDashboardIcon size={18} />)}
+              {navItem('students', 'Students', <UsersIcon size={18} />)}
 
-          <button
-            type="button"
-            className={`nav-item ${activeView === 'students' ? 'active' : ''}`}
-            onClick={() => navigate('students')}
-          >
-            <span className="nav-icon">
-              <UsersIcon size={18} />
-            </span>
-            <span className="nav-item-label">Students</span>
-            <span className="nav-badge">{studentCount}</span>
-          </button>
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="nav-item"
+                  onClick={() => {
+                    onOpenAddModal();
+                    onClose();
+                  }}
+                >
+                  <span className="nav-icon">
+                    <UserPlusIcon size={18} />
+                  </span>
+                  <span className="nav-item-label">Add Student</span>
+                </button>
+              )}
+            </>
+          )}
 
-          <button
-            type="button"
-            className="nav-item"
-            onClick={() => {
-              onOpenAddModal();
-              onClose();
-            }}
-          >
-            <span className="nav-icon">
-              <UserPlusIcon size={18} />
-            </span>
-            <span className="nav-item-label">Add Student</span>
-          </button>
+          <span className="sidebar-section-label">
+            {isStudent ? 'My Academic Portal' : 'Attendance Management'}
+          </span>
 
-          <span className="sidebar-section-label">Attendance Management</span>
+          {!isStudent && navItem('subjects', 'Subjects', '📚')}
+          {!isStudent && navItem('lectures', 'Lectures', '🗓️')}
 
-          <button
-            type="button"
-            className={`nav-item ${activeView === 'subjects' ? 'active' : ''}`}
-            onClick={() => navigate('subjects')}
-          >
-            <span className="nav-icon">📚</span>
-            <span className="nav-item-label">Subjects</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-item ${activeView === 'lectures' ? 'active' : ''}`}
-            onClick={() => navigate('lectures')}
-          >
-            <span className="nav-icon">🗓️</span>
-            <span className="nav-item-label">Lectures</span>
-          </button>
-
-          <button
-            type="button"
-            className={`nav-item ${activeView === 'attendance' ? 'active' : ''}`}
-            onClick={() => navigate('attendance')}
-          >
-            <span className="nav-icon">📝</span>
-            <span className="nav-item-label">Attendance</span>
-          </button>
+          {navItem(
+            'attendance',
+            isStudent ? 'My Attendance' : 'Attendance',
+            '📝'
+          )}
         </nav>
 
         <div className="sidebar-footer">
@@ -144,9 +130,18 @@ function Sidebar({
               <span>{statusLabel}</span>
             </div>
             <span className="api-status-url">
-              localhost:8080/api/students
+              localhost:8080/api
             </span>
           </div>
+
+          <button
+            type="button"
+            className="nav-item"
+            onClick={onLogout}
+          >
+            <span className="nav-icon">↪</span>
+            <span className="nav-item-label">Logout</span>
+          </button>
         </div>
       </aside>
     </>

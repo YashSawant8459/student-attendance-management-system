@@ -88,7 +88,7 @@ function AttendancePage() {
 
       await markBulkAttendance({
         lectureId: Number(selectedLecture),
-        attendance: students.map((student) => ({
+        attendanceList: students.map((student) => ({
           studentId: student.studentId,
           status: attendance[student.studentId],
         })),

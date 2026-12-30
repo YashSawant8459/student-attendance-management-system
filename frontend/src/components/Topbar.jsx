@@ -1,3 +1,4 @@
+
 import { CloseIcon, MenuIcon, PlusIcon, RefreshIcon, SearchIcon } from './Icons';
 
 function Topbar({
@@ -9,6 +10,7 @@ function Topbar({
   onRefresh,
   isRefreshing,
   onMenuClick,
+  role,
 }) {
   return (
     <header className="topbar">
@@ -63,10 +65,16 @@ function Topbar({
           <RefreshIcon size={16} />
         </button>
 
-        <button type="button" className="btn btn-primary" onClick={onAddClick}>
-          <PlusIcon size={16} />
-          <span className="btn-label-desktop">Add Student</span>
-        </button>
+        {role === 'ADMIN' && (
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={onAddClick}
+          >
+            <PlusIcon size={16} />
+            <span className="btn-label-desktop">Add Student</span>
+          </button>
+        )}
       </div>
     </header>
   );

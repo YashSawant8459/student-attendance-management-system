@@ -1,3 +1,4 @@
+
 package com.example.studentmanagement.repository;
 
 import com.example.studentmanagement.entity.Attendance;
@@ -18,7 +19,10 @@ public interface AttendanceRepository extends JpaRepository<Attendance, Integer>
     );
 
     Optional<Attendance> findByStudentIdAndLectureId(
-        Integer studentId,
-        Integer lectureId
-);
+            Integer studentId,
+            Integer lectureId
+    );
+
+    // Get attendance belonging to one student
+    List<Attendance> findByStudent_Id(Integer studentId);
 }
