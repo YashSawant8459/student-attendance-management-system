@@ -22,7 +22,7 @@ export const deleteStudentById = async (id) => {
 
 export const getApiErrorMessage = (error, fallbackMessage) => {
   if (error?.code === 'ERR_NETWORK' || !error?.response) {
-    return 'Cannot reach the backend server at http://localhost:8080. Please make sure Spring Boot is running.';
+    return `Cannot reach the backend server at ${apiClient.defaults.baseURL}. Please check the backend deployment and connection.`;
   }
 
   const serverData = error.response?.data;
