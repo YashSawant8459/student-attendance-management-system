@@ -1,3 +1,4 @@
+
 import { useMemo, useState } from 'react';
 import {
   formatYearLabel,
@@ -31,18 +32,30 @@ function StudentTable({
   onAdd,
   role,
 }) {
-  const [sortConfig, setSortConfig] = useState({ key: 'id', direction: 'desc' });
+  const [sortConfig, setSortConfig] = useState({
+    key: 'id',
+    direction: 'desc',
+  });
 
-  const departments = useMemo(() => getUniqueDepartments(students), [students]);
+  const departments = useMemo(
+    () => getUniqueDepartments(students),
+    [students]
+  );
+
   const years = useMemo(() => getUniqueYears(students), [students]);
 
   const hasActiveFilters =
-    Boolean(searchQuery.trim()) || departmentFilter !== 'ALL' || yearFilter !== 'ALL';
+    Boolean(searchQuery.trim()) ||
+    departmentFilter !== 'ALL' ||
+    yearFilter !== 'ALL';
 
   const handleSort = (key) => {
     setSortConfig((prev) =>
       prev.key === key
-        ? { key, direction: prev.direction === 'asc' ? 'desc' : 'asc' }
+        ? {
+            key,
+            direction: prev.direction === 'asc' ? 'desc' : 'asc',
+          }
         : { key, direction: 'asc' }
     );
   };
@@ -58,10 +71,12 @@ function StudentTable({
 
       const matchesDepartment =
         departmentFilter === 'ALL' ||
-        (student.department || '').trim().toLowerCase() === departmentFilter.toLowerCase();
+        (student.department || '').trim().toLowerCase() ===
+          departmentFilter.toLowerCase();
 
       const matchesYear =
-        yearFilter === 'ALL' || String(student.year) === String(yearFilter);
+        yearFilter === 'ALL' ||
+        String(student.year) === String(yearFilter);
 
       return matchesSearch && matchesDepartment && matchesYear;
     });
@@ -70,12 +85,15 @@ function StudentTable({
       const { key, direction } = sortConfig;
       const multiplier = direction === 'asc' ? 1 : -1;
 
-      if (key === 'id' || key === 'year') {
-        return ((Number(a[key]) || 0) - (Number(b[key]) || 0)) * multiplier;
+      if (['id', 'year', 'semester'].includes(key)) {
+        return (
+          ((Number(a[key]) || 0) - (Number(b[key]) || 0)) * multiplier
+        );
       }
 
       const valA = String(a[key] || '').toLowerCase();
       const valB = String(b[key] || '').toLowerCase();
+
       return valA.localeCompare(valB) * multiplier;
     });
 
@@ -84,6 +102,7 @@ function StudentTable({
 
   const renderSortIndicator = (key) => {
     if (sortConfig.key !== key) return null;
+
     return (
       <span className="sort-indicator" aria-hidden="true">
         {sortConfig.direction === 'asc' ? '▲' : '▼'}
@@ -99,6 +118,7 @@ function StudentTable({
             <span className="search-input-icon">
               <SearchIcon size={16} />
             </span>
+
             <input
               type="text"
               placeholder="Search by name or roll number..."
@@ -106,6 +126,7 @@ function StudentTable({
               onChange={(e) => onSearchChange(e.target.value)}
               aria-label="Filter students by name or roll number"
             />
+
             {searchQuery && (
               <button
                 type="button"
@@ -147,7 +168,11 @@ function StudentTable({
           </select>
 
           {hasActiveFilters && (
-            <button type="button" className="btn btn-ghost" onClick={onClearFilters}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={onClearFilters}
+            >
               Clear filters
             </button>
           )}
@@ -171,11 +196,13 @@ function StudentTable({
                 <th>Roll Number</th>
                 <th>Department</th>
                 <th>Year</th>
+                <th>Semester</th>
                 {role === 'ADMIN' && (
-  <th className="th-actions">Actions</th>
-)}
+                  <th className="th-actions">Actions</th>
+                )}
               </tr>
             </thead>
+
             <tbody>
               {[1, 2, 3, 4, 5].map((n) => (
                 <tr key={n}>
@@ -192,12 +219,15 @@ function StudentTable({
                   <td><div className="skeleton skeleton-line" style={{ width: 92 }} /></td>
                   <td><div className="skeleton skeleton-line" style={{ width: 112, height: 22 }} /></td>
                   <td><div className="skeleton skeleton-line" style={{ width: 70, height: 22 }} /></td>
-                  <td>
-                    <div className="actions-cell">
-                      <div className="skeleton" style={{ width: 34, height: 34, borderRadius: 9 }} />
-                      <div className="skeleton" style={{ width: 34, height: 34, borderRadius: 9 }} />
-                    </div>
-                  </td>
+                  <td><div className="skeleton skeleton-line" style={{ width: 70, height: 22 }} /></td>
+                  {role === 'ADMIN' && (
+                    <td>
+                      <div className="actions-cell">
+                        <div className="skeleton" style={{ width: 34, height: 34, borderRadius: 9 }} />
+                        <div className="skeleton" style={{ width: 34, height: 34, borderRadius: 9 }} />
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>
@@ -212,7 +242,11 @@ function StudentTable({
           <p className="state-desc">
             Your database currently has no students. Add your first student to get started.
           </p>
-          <button type="button" className="btn btn-primary state-action" onClick={onAdd}>
+          <button
+            type="button"
+            className="btn btn-primary state-action"
+            onClick={onAdd}
+          >
             <PlusIcon size={16} />
             <span>Add First Student</span>
           </button>
@@ -250,20 +284,12 @@ function StudentTable({
                   </button>
                 </th>
                 <th>
-                  <button
-                    type="button"
-                    className="sort-btn"
-                    onClick={() => handleSort('rollNumber')}
-                  >
+                  <button type="button" className="sort-btn" onClick={() => handleSort('rollNumber')}>
                     Roll Number {renderSortIndicator('rollNumber')}
                   </button>
                 </th>
                 <th>
-                  <button
-                    type="button"
-                    className="sort-btn"
-                    onClick={() => handleSort('department')}
-                  >
+                  <button type="button" className="sort-btn" onClick={() => handleSort('department')}>
                     Department {renderSortIndicator('department')}
                   </button>
                 </th>
@@ -272,17 +298,25 @@ function StudentTable({
                     Year {renderSortIndicator('year')}
                   </button>
                 </th>
+                <th>
+                  <button type="button" className="sort-btn" onClick={() => handleSort('semester')}>
+                    Semester {renderSortIndicator('semester')}
+                  </button>
+                </th>
                 {role === 'ADMIN' && (
-  <th className="th-actions">Actions</th>
-)}
+                  <th className="th-actions">Actions</th>
+                )}
               </tr>
             </thead>
+
             <tbody>
               {filteredAndSortedStudents.map((student) => {
                 const deptStyle = getDepartmentStyle(student.department);
+
                 return (
                   <tr key={student.id}>
                     <td className="cell-id">#{student.id}</td>
+
                     <td>
                       <div className="student-cell">
                         <div
@@ -297,9 +331,11 @@ function StudentTable({
                         </div>
                       </div>
                     </td>
+
                     <td>
                       <span className="roll-badge">{student.rollNumber}</span>
                     </td>
+
                     <td>
                       <span
                         className="dept-pill"
@@ -310,39 +346,55 @@ function StudentTable({
                       >
                         <span
                           className="dept-dot"
-                          style={{ backgroundColor: deptStyle.bar, width: 6, height: 6 }}
+                          style={{
+                            backgroundColor: deptStyle.bar,
+                            width: 6,
+                            height: 6,
+                          }}
                         />
                         {student.department}
                       </span>
                     </td>
-                    <td>
-                      <span className="year-pill">{formatYearLabel(student.year)}</span>
-                    </td>
-                    {role === 'ADMIN' && (
-                    <td>
-                      <div className="actions-cell">
-                        <button
-                          type="button"
-                          className="icon-btn edit"
-                          onClick={() => onEdit(student)}
-                          title={`Edit ${student.name}`}
-                          aria-label={`Edit ${student.name}`}
-                        >
-                          <EditIcon size={15} />
-                        </button>
 
-                        <button
-                          type="button"
-                          className="icon-btn delete"
-                          onClick={() => onDelete(student)}
-                          title={`Delete ${student.name}`}
-                          aria-label={`Delete ${student.name}`}
-                        >
-                          <TrashIcon size={15} />
-                        </button>
-                      </div>
+                    <td>
+                      <span className="year-pill">
+                        {formatYearLabel(student.year)}
+                      </span>
                     </td>
-                  )}
+
+                    <td>
+                      <span className="year-pill">
+                        {student.semester
+                          ? `Semester ${student.semester}`
+                          : 'Not assigned'}
+                      </span>
+                    </td>
+
+                    {role === 'ADMIN' && (
+                      <td>
+                        <div className="actions-cell">
+                          <button
+                            type="button"
+                            className="icon-btn edit"
+                            onClick={() => onEdit(student)}
+                            title={`Edit ${student.name}`}
+                            aria-label={`Edit ${student.name}`}
+                          >
+                            <EditIcon size={15} />
+                          </button>
+
+                          <button
+                            type="button"
+                            className="icon-btn delete"
+                            onClick={() => onDelete(student)}
+                            title={`Delete ${student.name}`}
+                            aria-label={`Delete ${student.name}`}
+                          >
+                            <TrashIcon size={15} />
+                          </button>
+                        </div>
+                      </td>
+                    )}
                   </tr>
                 );
               })}

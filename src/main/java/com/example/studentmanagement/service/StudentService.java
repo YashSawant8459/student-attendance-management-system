@@ -6,7 +6,6 @@ import com.example.studentmanagement.repository.StudentRepository;
 import com.example.studentmanagement.repository.AppUserRepository;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -40,6 +39,7 @@ public class StudentService {
         student.setRollNumber(updatedStudent.getRollNumber());
         student.setDepartment(updatedStudent.getDepartment());
         student.setYear(updatedStudent.getYear());
+        student.setSemester(updatedStudent.getSemester());
 
         return studentRepository.save(student);
     }
