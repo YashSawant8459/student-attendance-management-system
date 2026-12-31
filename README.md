@@ -7,6 +7,20 @@ A full-stack web application built to manage students, academic records, lecture
 - **Frontend:** https://student-attendance-system-lake-three.vercel.app/
 - **Backend:** https://student-attendance-management-system-production-8fa7348d.up.railway.app
 
+## Application Screenshots
+
+### Admin Dashboard
+![Admin Dashboard](screenshots/dashboard.png)
+
+### Student Management
+![Student Management](screenshots/students.png)
+
+### Attendance Management
+![Attendance Management](screenshots/attendance.png)
+
+### Student My Attendance
+![Student My Attendance](screenshots/my-attendance.png)
+
 ## Features
 
 ### Authentication & User Management
