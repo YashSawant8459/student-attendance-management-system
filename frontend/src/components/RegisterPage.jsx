@@ -1,8 +1,10 @@
+
 import { useState } from 'react';
 import { registerUser } from '../api/registrationApi';
 
 function RegisterPage({ onBackToLogin }) {
   const [role, setRole] = useState('STUDENT');
+
   const [formData, setFormData] = useState({
     username: '',
     password: '',
@@ -23,6 +25,8 @@ function RegisterPage({ onBackToLogin }) {
       ...formData,
       [e.target.name]: e.target.value,
     });
+    setError('');
+    setMessage('');
   };
 
   const handleSubmit = async (e) => {
@@ -36,10 +40,13 @@ function RegisterPage({ onBackToLogin }) {
         ...formData,
         role,
         year: formData.year ? Number(formData.year) : null,
-        semester: formData.semester ? Number(formData.semester) : null,
+        semester: formData.semester
+          ? Number(formData.semester)
+          : null,
       });
 
       setMessage(response.message);
+
       setFormData({
         username: '',
         password: '',
@@ -51,108 +58,213 @@ function RegisterPage({ onBackToLogin }) {
         semester: '',
       });
     } catch (err) {
-      setError(err.message);
+      setError(
+        err.response?.data?.message ||
+        err.message ||
+        'Registration failed. Please try again.'
+      );
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="login-container">
-      <form className="login-form" onSubmit={handleSubmit}>
-        <h2>Create Account</h2>
-        <p>Register as a student or teacher</p>
+    <div className="register-page">
+      <div className="register-card">
 
-        <label>Account Type</label>
-        <select value={role} onChange={(e) => setRole(e.target.value)}>
-          <option value="STUDENT">Student</option>
-          <option value="TEACHER">Teacher</option>
-        </select>
+        <div className="register-header">
+          <div className="register-logo">SM</div>
+          <h1>Create your account</h1>
+          <p>Join the Student Management System</p>
+        </div>
 
-        <label>Full Name</label>
-        <input
-          name="name"
-          value={formData.name}
-          onChange={handleChange}
-          required
-        />
+        <div className="register-role-section">
+          <label>Register as</label>
 
-        <label>Email</label>
-        <input
-          type="email"
-          name="email"
-          value={formData.email}
-          onChange={handleChange}
-          required
-        />
+          <div className="register-role-toggle">
+            <button
+              type="button"
+              className={role === 'STUDENT' ? 'active' : ''}
+              onClick={() => {
+                setRole('STUDENT');
+                setMessage('');
+                setError('');
+              }}
+            >
+              Student
+            </button>
 
-        {role === 'STUDENT' && (
-          <>
-            <label>Roll Number (if already enrolled)</label>
+            <button
+              type="button"
+              className={role === 'TEACHER' ? 'active' : ''}
+              onClick={() => {
+                setRole('TEACHER');
+                setMessage('');
+                setError('');
+              }}
+            >
+              Teacher
+            </button>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit}>
+
+          <div className="register-section-heading">
+            <h3>Personal Information</h3>
+            <span>01</span>
+          </div>
+
+          <div className="register-field">
+            <label>Full Name</label>
             <input
-              name="rollNumber"
-              value={formData.rollNumber}
+              type="text"
+              name="name"
+              placeholder="Enter your full name"
+              value={formData.name}
               onChange={handleChange}
+              autoComplete="name"
+              required
             />
+          </div>
 
-            <label>Department</label>
+          <div className="register-field">
+            <label>Email Address</label>
             <input
-              name="department"
-              value={formData.department}
+              type="email"
+              name="email"
+              placeholder="Enter your email address"
+              value={formData.email}
               onChange={handleChange}
+              autoComplete="email"
+              required
             />
+          </div>
 
-            <label>Year</label>
+          {role === 'STUDENT' && (
+            <>
+              <div className="register-section-heading">
+                <h3>Academic Information</h3>
+                <span>02</span>
+              </div>
+
+              <div className="register-field">
+                <label>Roll Number</label>
+                <input
+                  name="rollNumber"
+                  placeholder="Enter roll number (if enrolled)"
+                  value={formData.rollNumber}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="register-field">
+                <label>Department</label>
+                <input
+                  name="department"
+                  placeholder="e.g. Computer Science"
+                  value={formData.department}
+                  onChange={handleChange}
+                />
+              </div>
+
+              <div className="register-grid">
+                <div className="register-field">
+                  <label>Year</label>
+                  <select
+                    name="year"
+                    value={formData.year}
+                    onChange={handleChange}
+                  >
+                    <option value="">Select year</option>
+                    {[1, 2, 3, 4].map((year) => (
+                      <option key={year} value={year}>
+                        Year {year}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="register-field">
+                  <label>Semester</label>
+                  <select
+                    name="semester"
+                    value={formData.semester}
+                    onChange={handleChange}
+                  >
+                    <option value="">Select semester</option>
+                    {[1, 2, 3, 4, 5, 6, 7, 8].map((semester) => (
+                      <option key={semester} value={semester}>
+                        Semester {semester}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            </>
+          )}
+
+          <div className="register-section-heading">
+            <h3>Login Credentials</h3>
+            <span>{role === 'STUDENT' ? '03' : '02'}</span>
+          </div>
+
+          <div className="register-field">
+            <label>Username</label>
             <input
-              type="number"
-              name="year"
-              min="1"
-              max="4"
-              value={formData.year}
+              name="username"
+              placeholder="Choose a username"
+              value={formData.username}
               onChange={handleChange}
+              autoComplete="username"
+              required
             />
+          </div>
 
-            <label>Semester</label>
+          <div className="register-field">
+            <label>Password</label>
             <input
-              type="number"
-              name="semester"
-              min="1"
-              max="8"
-              value={formData.semester}
+              type="password"
+              name="password"
+              placeholder="Minimum 8 characters"
+              minLength="8"
+              value={formData.password}
               onChange={handleChange}
+              autoComplete="new-password"
+              required
             />
-          </>
-        )}
+          </div>
 
-        <label>Username</label>
-        <input
-          name="username"
-          value={formData.username}
-          onChange={handleChange}
-          required
-        />
+          {message && (
+            <div className="register-alert success">
+              {message}
+            </div>
+          )}
 
-        <label>Password (minimum 8 characters)</label>
-        <input
-          type="password"
-          name="password"
-          minLength="8"
-          value={formData.password}
-          onChange={handleChange}
-          required
-        />
+          {error && (
+            <div className="register-alert error">
+              {error}
+            </div>
+          )}
 
-        {message && <p style={{ color: 'green' }}>{message}</p>}
-        {error && <p style={{ color: 'red' }}>{error}</p>}
+          <button
+            type="submit"
+            className="register-submit-btn"
+            disabled={loading}
+          >
+            {loading ? 'Creating Account...' : 'Create Account'}
+          </button>
 
-        <button type="submit" disabled={loading}>
-          {loading ? 'Submitting...' : 'Register'}
-        </button>
+        </form>
 
-        <button type="button" onClick={onBackToLogin}>
-          Back to Login
-        </button>
-      </form>
+        <div className="register-footer">
+          <span>Already have an account?</span>
+          <button type="button" onClick={onBackToLogin}>
+            Sign in
+          </button>
+        </div>
+
+      </div>
     </div>
   );
 }

@@ -217,3 +217,485 @@ select:focus-visible {
   border-radius: 6px;
   font-size: 14px;
 }
+
+
+/* ================================
+   REGISTRATION PAGE
+================================ */
+
+.register-page {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 45px 20px;
+  background: #f3f6fc;
+  box-sizing: border-box;
+}
+
+.register-card {
+  width: 100%;
+  max-width: 540px;
+  padding: 38px 42px;
+  background: #ffffff;
+  border: 1px solid #e7ebf3;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px rgba(30, 50, 90, 0.08);
+  box-sizing: border-box;
+}
+
+.register-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.register-logo {
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  border-radius: 14px;
+  background: #2563eb;
+  color: white;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.register-header h1 {
+  margin: 0 0 8px;
+  color: #172033;
+  font-size: 27px;
+  font-weight: 750;
+}
+
+.register-header p {
+  margin: 0;
+  color: #788397;
+  font-size: 14px;
+}
+
+.register-role-section {
+  margin-bottom: 28px;
+}
+
+.register-role-section > label,
+.register-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.register-role-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px;
+  background: #f1f4f9;
+  border-radius: 10px;
+}
+
+.register-role-toggle button {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #667085;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.register-role-toggle button.active {
+  background: white;
+  color: #2563eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.register-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 28px 0 18px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.register-section-heading h3 {
+  margin: 0;
+  color: #202b40;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.register-section-heading span {
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.register-field {
+  margin-bottom: 19px;
+}
+
+.register-field input,
+.register-field select {
+  width: 100%;
+  min-height: 45px;
+  padding: 11px 13px;
+  border: 1px solid #dce2ec;
+  border-radius: 9px;
+  background: #fff;
+  color: #202b40;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.register-field input::placeholder {
+  color: #a0a9b8;
+}
+
+.register-field input:focus,
+.register-field select:focus {
+  border-color: #3975ec;
+  box-shadow: 0 0 0 3px rgba(57, 117, 236, 0.12);
+}
+
+.register-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.register-alert {
+  padding: 13px 15px;
+  margin: 16px 0;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.register-alert.success {
+  color: #167647;
+  background: #eaf8f0;
+  border: 1px solid #c9eed9;
+}
+
+.register-alert.error {
+  color: #b42318;
+  background: #fff0ee;
+  border: 1px solid #fecdca;
+}
+
+.register-submit-btn {
+  width: 100%;
+  min-height: 47px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 9px;
+  background: #2563eb;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.register-submit-btn:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.register-submit-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.register-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  margin-top: 25px;
+  color: #788397;
+  font-size: 13px;
+}
+
+.register-footer button {
+  border: none;
+  background: none;
+  color: #2563eb;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .register-page {
+    padding: 20px 12px;
+  }
+
+  .register-card {
+    padding: 28px 20px;
+  }
+
+  .register-header h1 {
+    font-size: 23px;
+  }
+
+  .register-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+
+
+/* Admin Registration Requests */
+
+.registration-requests-page {
+  width: 100%;
+  padding: 10px 0;
+  color: #1e293b;
+}
+
+.registration-requests-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 28px;
+}
+
+.registration-requests-header h2 {
+  font-size: 26px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.registration-requests-header p {
+  color: #64748b;
+  margin: 0;
+  font-size: 14px;
+}
+
+.pending-count-card {
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 12px 20px;
+  min-width: 145px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pending-count-card span {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.pending-count-card strong {
+  color: #2563eb;
+  font-size: 25px;
+}
+
+.registration-requests-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.registration-table-heading {
+  padding: 20px 22px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.registration-table-heading h3 {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 650;
+}
+
+.registration-table-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.registration-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.registration-requests-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 950px;
+  text-align: left;
+}
+
+.registration-requests-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 15px 16px;
+  white-space: nowrap;
+}
+
+.registration-requests-table td {
+  padding: 16px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 13px;
+  color: #475569;
+  white-space: nowrap;
+}
+
+.registration-requests-table tbody tr:hover {
+  background: #fafcff;
+}
+
+.registration-requests-table .request-name {
+  color: #1e293b;
+  font-weight: 650;
+}
+
+.request-role {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.student-role {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.teacher-role {
+  background: #f3e8ff;
+  color: #9333ea;
+}
+
+.request-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.approve-request-btn,
+.reject-request-btn {
+  border: none;
+  border-radius: 7px;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.approve-request-btn {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.approve-request-btn:hover {
+  background: #bbf7d0;
+}
+
+.reject-request-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.reject-request-btn:hover {
+  background: #fecaca;
+}
+
+.approve-request-btn:disabled,
+.reject-request-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.registration-notice {
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.success-notice {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.error-notice {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.registration-empty-state {
+  padding: 55px 20px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.empty-state-icon {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: #16a34a;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.registration-empty-state h3 {
+  color: #1e293b;
+  margin: 0 0 8px;
+}
+
+.registration-empty-state p {
+  margin: 0;
+}
+
+@media (max-width: 650px) {
+  .registration-requests-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pending-count-card {
+    width: 100%;
+  }
+
+  .registration-requests-header h2 {
+    font-size: 22px;
+  }
+
+  .registration-table-heading {
+    padding: 16px;
+  }
+}

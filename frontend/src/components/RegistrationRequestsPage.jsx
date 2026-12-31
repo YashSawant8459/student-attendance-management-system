@@ -11,6 +11,7 @@ function RegistrationRequestsPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [processingId, setProcessingId] = useState(null);
 
   const loadRequests = async () => {
     try {
@@ -34,7 +35,10 @@ function RegistrationRequestsPage() {
 
   const handleApprove = async (id) => {
     try {
+      setProcessingId(id);
+      setError('');
       setMessage('');
+
       await approveRegistration(id);
       setMessage('Registration approved successfully.');
       await loadRequests();
@@ -43,6 +47,8 @@ function RegistrationRequestsPage() {
         err.response?.data?.message ||
         'Unable to approve registration.'
       );
+    } finally {
+      setProcessingId(null);
     }
   };
 
@@ -52,77 +58,131 @@ function RegistrationRequestsPage() {
     }
 
     try {
+      setProcessingId(id);
+      setError('');
       setMessage('');
+
       await rejectRegistration(id);
-      setMessage('Registration rejected.');
+      setMessage('Registration rejected successfully.');
       await loadRequests();
     } catch (err) {
       setError(
         err.response?.data?.message ||
         'Unable to reject registration.'
       );
+    } finally {
+      setProcessingId(null);
     }
   };
 
-  if (loading) {
-    return <p>Loading registration requests...</p>;
-  }
-
   return (
-    <div>
-      <h2>Registration Requests</h2>
-      <p>Review and manage new student and teacher accounts.</p>
+    <div className="registration-requests-page">
+      <div className="registration-requests-header">
+        <div>
+          <h2>Registration Requests</h2>
+          <p>Review and manage student and teacher account requests.</p>
+        </div>
 
-      {message && <p style={{ color: 'green' }}>{message}</p>}
-      {error && <p style={{ color: 'red' }}>{error}</p>}
+        <div className="pending-count-card">
+          <span>Pending Requests</span>
+          <strong>{requests.length}</strong>
+        </div>
+      </div>
 
-      {requests.length === 0 ? (
-        <p>No pending registration requests.</p>
-      ) : (
-        <div style={{ overflowX: 'auto' }}>
-          <table>
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Roll Number</th>
-                <th>Department</th>
-                <th>Year</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              {requests.map((request) => (
-                <tr key={request.id}>
-                  <td>{request.name}</td>
-                  <td>{request.username}</td>
-                  <td>{request.email}</td>
-                  <td>{request.role}</td>
-                  <td>{request.rollNumber || '-'}</td>
-                  <td>{request.department || '-'}</td>
-                  <td>{request.year || '-'}</td>
-                  <td>
-                    <button
-                      onClick={() => handleApprove(request.id)}
-                    >
-                      Approve
-                    </button>
-
-                    <button
-                      onClick={() => handleReject(request.id)}
-                    >
-                      Reject
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      {message && (
+        <div className="registration-notice success-notice">
+          {message}
         </div>
       )}
+
+      {error && (
+        <div className="registration-notice error-notice">
+          {error}
+        </div>
+      )}
+
+      <div className="registration-requests-card">
+        <div className="registration-table-heading">
+          <div>
+            <h3>Pending Applications</h3>
+            <p>Approve or reject submitted registration requests.</p>
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="registration-empty-state">
+            Loading registration requests...
+          </div>
+        ) : requests.length === 0 ? (
+          <div className="registration-empty-state">
+            <div className="empty-state-icon">✓</div>
+            <h3>All caught up!</h3>
+            <p>There are no pending registration requests.</p>
+          </div>
+        ) : (
+          <div className="registration-table-wrapper">
+            <table className="registration-requests-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Roll Number</th>
+                  <th>Department</th>
+                  <th>Year</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {requests.map((request) => (
+                  <tr key={request.id}>
+                    <td className="request-name">{request.name}</td>
+                    <td>{request.username}</td>
+                    <td>{request.email}</td>
+                    <td>
+                      <span
+                        className={`request-role ${
+                          request.role?.toLowerCase() === 'teacher'
+                            ? 'teacher-role'
+                            : 'student-role'
+                        }`}
+                      >
+                        {request.role}
+                      </span>
+                    </td>
+                    <td>{request.rollNumber || '-'}</td>
+                    <td>{request.department || '-'}</td>
+                    <td>{request.year || '-'}</td>
+                    <td>
+                      <div className="request-actions">
+                        <button
+                          className="approve-request-btn"
+                          onClick={() => handleApprove(request.id)}
+                          disabled={processingId !== null}
+                        >
+                          {processingId === request.id
+                            ? 'Processing...'
+                            : 'Approve'}
+                        </button>
+
+                        <button
+                          className="reject-request-btn"
+                          onClick={() => handleReject(request.id)}
+                          disabled={processingId !== null}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
