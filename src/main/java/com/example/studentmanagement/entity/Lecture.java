@@ -2,6 +2,7 @@
 package com.example.studentmanagement.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -29,6 +30,7 @@ public class Lecture {
     private LocalTime startTime;
     private LocalTime endTime;
     @Column(nullable = false)
+    @ColumnDefault("true")
 private boolean active = true;
     public Integer getId() {
         return id;

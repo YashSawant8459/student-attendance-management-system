@@ -1,6 +1,7 @@
 package com.example.studentmanagement.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "students")
@@ -28,6 +29,7 @@ public class Student {
     private Integer semester;
 
     @Column(nullable = false)
+    @ColumnDefault("true")
     private boolean active = true;
     public Student() {
     }
