@@ -1,9 +1,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
+
 import LoginPage from './components/LoginPage';
 import { loginUser } from './api/authApi';
 import { createUser } from './api/userApi';
+import { getSubjects } from './api/subjectApi';
+import { getLectures } from './api/lectureApi';
 import UserManagementPage from './components/UserManagementPage';
 import {
   createStudent,
@@ -15,13 +18,13 @@ import {
 
 import ConfirmDialog from './components/ConfirmDialog';
 import DepartmentChart from './components/DepartmentChart';
-
 import {
   AlertCircleIcon,
   AwardIcon,
   BuildingIcon,
   CalendarIcon,
   UsersIcon,
+  GraduationCapIcon,
 } from './components/Icons';
 
 import RecentStudents from './components/RecentStudents';
@@ -37,6 +40,7 @@ import SubjectsPage from './components/Subjects/SubjectsPage';
 import LecturesPage from './components/lectures/LecturesPage';
 import AttendancePage from './components/attendance/AttendancePage';
 import MyAttendancePage from './components/attendance/MyAttendancePage';
+
 import {
   getDepartmentStats,
   getRecentStudents,
@@ -58,9 +62,11 @@ function App() {
   const [isLoggingIn, setIsLoggingIn] = useState(false);
 
   const [students, setStudents] = useState([]);
+
   const [activeView, setActiveView] = useState(() =>
-  user?.role === 'STUDENT' ? 'attendance' : 'dashboard'
-);
+    user?.role === 'STUDENT' ? 'attendance' : 'dashboard'
+  );
+
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [loadError, setLoadError] = useState('');
@@ -83,13 +89,17 @@ function App() {
   const [toasts, setToasts] = useState([]);
   const toastTimersRef = useRef(new Map());
 
+  const [subjectCount, setSubjectCount] = useState(0);
+  const [lectureCount, setLectureCount] = useState(0);
+  const [dashboardStatsLoading, setDashboardStatsLoading] = useState(true);
+
   const handleLogin = async (username, password) => {
     setIsLoggingIn(true);
     setLoginError('');
-  
+
     try {
       const data = await loginUser(username, password);
-  
+
       sessionStorage.setItem('authToken', data.token);
       sessionStorage.setItem(
         'authUser',
@@ -98,7 +108,7 @@ function App() {
           role: data.role,
         })
       );
-  
+
       setAuthToken(data.token);
       setUser({
         username: data.username,
@@ -107,25 +117,28 @@ function App() {
     } catch (error) {
       setLoginError(
         error.response?.data?.message ||
-        error.response?.data?.error ||
-        'Invalid username or password. Please try again.'
+          error.response?.data?.error ||
+          'Invalid username or password. Please try again.'
       );
     } finally {
       setIsLoggingIn(false);
     }
   };
-  
+
   const handleLogout = () => {
     sessionStorage.removeItem('authToken');
     sessionStorage.removeItem('authUser');
-  
+
     setAuthToken(null);
     setUser(null);
     setStudents([]);
+    setSubjectCount(0);
+    setLectureCount(0);
     setActiveView('dashboard');
     setLoadError('');
     setLoginError('');
   };
+
   const dismissToast = useCallback((id) => {
     const timer = toastTimersRef.current.get(id);
 
@@ -163,27 +176,26 @@ function App() {
 
   useEffect(() => {
     let cancelled = false;
-  
+
     const loadInitialStudents = async () => {
       if (!authToken || !user) {
         setStudents([]);
         setIsLoading(false);
         return;
       }
-      
+
       if (user.role === 'STUDENT') {
         setStudents([]);
         setConnectionStatus('connected');
         setIsLoading(false);
         return;
       }
- 
-  
+
       setIsLoading(true);
-  
+
       try {
         const data = await getStudents();
-  
+
         if (!cancelled) {
           setStudents(data);
           setLoadError('');
@@ -191,7 +203,7 @@ function App() {
         }
       } catch (error) {
         console.error('Failed to load students:', error);
-  
+
         if (!cancelled) {
           setLoadError(
             getApiErrorMessage(
@@ -207,9 +219,9 @@ function App() {
         }
       }
     };
-  
+
     loadInitialStudents();
-  
+
     return () => {
       cancelled = true;
     };
@@ -249,6 +261,45 @@ function App() {
     },
     [showToast]
   );
+
+  const refreshDashboardStats = useCallback(async () => {
+    if (!user || !['ADMIN', 'TEACHER'].includes(user.role)) {
+      return;
+    }
+
+    setDashboardStatsLoading(true);
+
+    try {
+      const [subjects, lectures] = await Promise.all([
+        getSubjects(),
+        getLectures(),
+      ]);
+
+      setSubjectCount(subjects.length);
+      setLectureCount(lectures.length);
+    } catch (error) {
+      console.error('Failed to load dashboard statistics:', error);
+    } finally {
+      setDashboardStatsLoading(false);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (user && ['ADMIN', 'TEACHER'].includes(user.role)) {
+      refreshDashboardStats();
+    } else {
+      setDashboardStatsLoading(false);
+    }
+  }, [user, refreshDashboardStats]);
+
+  const handleRefresh = async () => {
+    if (user?.role === 'STUDENT') return;
+
+    await Promise.all([
+      refreshStudents(),
+      refreshDashboardStats(),
+    ]);
+  };
 
   const departmentStats = useMemo(
     () => getDepartmentStats(students),
@@ -416,7 +467,7 @@ function App() {
       />
     );
   }
-  
+
   return (
     <div className="app-shell">
       <Sidebar
@@ -439,8 +490,8 @@ function App() {
           searchQuery={searchQuery}
           onSearchChange={handleTopbarSearchChange}
           onAddClick={openAddModal}
-          onRefresh={() => refreshStudents()}
-          isRefreshing={isRefreshing || isLoading}
+          onRefresh={handleRefresh}
+          isRefreshing={isRefreshing || isLoading || dashboardStatsLoading}
           onMenuClick={() => setIsSidebarOpen(true)}
         />
 
@@ -458,7 +509,7 @@ function App() {
               <button
                 type="button"
                 className="btn btn-secondary"
-                onClick={() => refreshStudents()}
+                onClick={handleRefresh}
                 disabled={isRefreshing}
               >
                 {isRefreshing ? 'Retrying...' : 'Retry'}
@@ -470,12 +521,12 @@ function App() {
             <>
               <section className="stats-grid" aria-label="Key metrics">
                 <StatsCard
-                  label="Total Students"
+                  label="Active Students"
                   value={isLoading ? '—' : students.length}
                   hint={
                     isLoading
                       ? 'Loading records...'
-                      : `${students.length} enrolled records`
+                      : `${students.length} active student records`
                   }
                   icon={<UsersIcon size={22} />}
                   tone="indigo"
@@ -497,6 +548,22 @@ function App() {
                       ? 'Distinct years enrolled'
                       : 'No year records yet'
                   }
+                  icon={<CalendarIcon size={22} />}
+                  tone="sky"
+                />
+
+                <StatsCard
+                  label="Subjects"
+                  value={dashboardStatsLoading ? '—' : subjectCount}
+                  hint="Active subjects"
+                  icon={<GraduationCapIcon size={22} />}
+                  tone="amber"
+                />
+
+                <StatsCard
+                  label="Lectures"
+                  value={dashboardStatsLoading ? '—' : lectureCount}
+                  hint="Active lectures"
                   icon={<CalendarIcon size={22} />}
                   tone="sky"
                 />
@@ -591,20 +658,22 @@ function App() {
           {activeView === 'lectures' && <LecturesPage />}
 
           {activeView === 'attendance' &&
-  (user.role === 'STUDENT' ? (
-    <MyAttendancePage />
-  ) : (
-    <AttendancePage />
-  ))}
+            (user.role === 'STUDENT' ? (
+              <MyAttendancePage />
+            ) : (
+              <AttendancePage />
+            ))}
+
           {activeView === 'userManagement' && user.role === 'ADMIN' && (
-  <UserManagementPage
-    students={students}
-    onCreateUser={createUser}
-  />
-)}
-{activeView === 'registrationRequests' && user.role === 'ADMIN' && (
-  <RegistrationRequestsPage />
-)}
+            <UserManagementPage
+              students={students}
+              onCreateUser={createUser}
+            />
+          )}
+
+          {activeView === 'registrationRequests' && user.role === 'ADMIN' && (
+            <RegistrationRequestsPage />
+          )}
         </main>
       </div>
 
