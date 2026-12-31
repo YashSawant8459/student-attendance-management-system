@@ -2,6 +2,7 @@
 package com.example.studentmanagement.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.ColumnDefault;
 
 @Entity
 @Table(name = "subjects")
@@ -17,6 +18,7 @@ public class Subject {
     private Integer year;
     private Integer semester;
     @Column(nullable = false)
+    @ColumnDefault("true")
 private boolean active = true;
 
     public Integer getId() {
