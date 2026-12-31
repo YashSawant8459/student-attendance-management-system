@@ -3,7 +3,7 @@ import axios from 'axios';
 const apiClient = axios.create({
   baseURL:
     import.meta.env.VITE_API_BASE_URL ||
-    'https://student-attendance-management-system-production-8fa7348d.up.railway.app/api',
+    'http://localhost:8080/api',
   headers: {
     'Content-Type': 'application/json',
   },

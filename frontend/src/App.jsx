@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './App.css';
 import LoginPage from './components/LoginPage';
 import { loginUser } from './api/authApi';
-
+import { createUser } from './api/userApi';
+import UserManagementPage from './components/UserManagementPage';
 import {
   createStudent,
   deleteStudentById,
@@ -31,7 +32,7 @@ import StudentTable from './components/StudentTable';
 import Toast from './components/Toast';
 import Topbar from './components/Topbar';
 import YearChart from './components/YearChart';
-
+import RegistrationRequestsPage from './components/RegistrationRequestsPage';
 import SubjectsPage from './components/Subjects/SubjectsPage';
 import LecturesPage from './components/lectures/LecturesPage';
 import AttendancePage from './components/attendance/AttendancePage';
@@ -390,6 +391,14 @@ function App() {
       title: 'Lecture Management',
       subtitle: 'Schedule and manage subject-wise lectures',
     },
+    userManagement: {
+      title: 'Account Management',
+      subtitle: 'Create login accounts for students and teachers',
+    },
+    registrationRequests: {
+      title: 'Registration Requests',
+      subtitle: 'Review and approve student and teacher registrations',
+    },
     attendance: {
       title: 'Attendance Management',
       subtitle: 'Mark and manage student attendance',
@@ -587,6 +596,15 @@ function App() {
   ) : (
     <AttendancePage />
   ))}
+          {activeView === 'userManagement' && user.role === 'ADMIN' && (
+  <UserManagementPage
+    students={students}
+    onCreateUser={createUser}
+  />
+)}
+{activeView === 'registrationRequests' && user.role === 'ADMIN' && (
+  <RegistrationRequestsPage />
+)}
         </main>
       </div>
 

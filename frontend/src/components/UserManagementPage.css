@@ -1,0 +1,150 @@
+
+.user-management-page {
+    padding: 28px;
+    color: var(--text-primary, #1e293b);
+  }
+  
+  .user-management-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  
+  .user-management-header h1 {
+    font-size: 26px;
+    margin: 0 0 8px;
+  }
+  
+  .user-management-header p,
+  .user-management-card-header p {
+    color: var(--text-secondary, #64748b);
+    margin: 0;
+    font-size: 14px;
+  }
+  
+  .user-management-icon {
+    font-size: 32px;
+  }
+  
+  .user-management-card {
+    background: var(--card-bg, #ffffff);
+    border: 1px solid var(--border-color, #e2e8f0);
+    border-radius: 14px;
+    padding: 26px;
+    max-width: 850px;
+  }
+  
+  .user-management-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  
+  .user-management-card-header h2 {
+    font-size: 19px;
+    margin: 0 0 7px;
+  }
+  
+  .admin-only-badge {
+    background: #e0e7ff;
+    color: #4338ca;
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  
+  .user-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+  }
+  
+  .user-form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  
+  .user-form-group label {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  
+  .user-form-group input,
+  .user-form-group select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 13px;
+    border: 1px solid var(--border-color, #cbd5e1);
+    border-radius: 8px;
+    background: var(--input-bg, #ffffff);
+    color: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  
+  .user-form-group input:focus,
+  .user-form-group select:focus {
+    border-color: #6366f1;
+  }
+  
+  .user-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-top: 28px;
+    flex-wrap: wrap;
+  }
+  
+  .user-form-footer p {
+    color: var(--text-secondary, #64748b);
+    font-size: 12px;
+    max-width: 400px;
+  }
+  
+  .user-form-footer button {
+    background: #4f46e5;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  
+  .user-form-footer button:hover {
+    background: #4338ca;
+  }
+  
+  .user-form-footer button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  
+  .user-form-message {
+    margin-top: 18px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #3730a3;
+    font-size: 13px;
+  }
+  
+  @media (max-width: 650px) {
+    .user-management-page {
+      padding: 16px;
+    }
+  
+    .user-form-grid {
+      grid-template-columns: 1fr;
+    }
+  
+    .user-management-card {
+      padding: 18px;
+    }
+  }
+  

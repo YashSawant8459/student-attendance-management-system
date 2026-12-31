@@ -14,6 +14,10 @@ public interface StudentRepository extends JpaRepository<Student, Integer> {
         Integer semester
     );
 
+    Student findByRollNumberAndEmail(
+        String rollNumber,
+        String email
+    );
     // Find a student using their database ID
     // JpaRepository already provides findById(), so no extra method is required.
 }

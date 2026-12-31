@@ -106,6 +106,8 @@ function Sidebar({
                   <span className="nav-item-label">Add Student</span>
                 </button>
               )}
+              {isAdmin && navItem('userManagement', 'Account Management', '👤')}
+              {isAdmin && navItem('registrationRequests', 'Registration Requests', '📩')}
             </>
           )}
 

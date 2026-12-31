@@ -1,8 +1,11 @@
+
 import { useState } from 'react';
+import RegisterPage from './RegisterPage';
 
 function LoginPage({ onLogin, isLoading, error }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [showRegister, setShowRegister] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -13,6 +16,14 @@ function LoginPage({ onLogin, isLoading, error }) {
 
     onLogin(username.trim(), password);
   };
+
+  if (showRegister) {
+    return (
+      <RegisterPage
+        onBackToLogin={() => setShowRegister(false)}
+      />
+    );
+  }
 
   return (
     <div className="login-container">
@@ -42,6 +53,15 @@ function LoginPage({ onLogin, isLoading, error }) {
 
         <button type="submit" disabled={isLoading}>
           {isLoading ? 'Signing in...' : 'Sign In'}
+        </button>
+
+        <p>Don't have an account?</p>
+
+        <button
+          type="button"
+          onClick={() => setShowRegister(true)}
+        >
+          Create Account
         </button>
       </form>
     </div>
