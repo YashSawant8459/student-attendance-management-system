@@ -27,6 +27,8 @@ public class Student {
 
     private Integer semester;
 
+    @Column(nullable = false)
+    private boolean active = true;
     public Student() {
     }
 
@@ -86,5 +88,12 @@ public class Student {
     
     public void setSemester(Integer semester) {
         this.semester = semester;
+    }
+    public boolean isActive() {
+        return active;
+    }
+    
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

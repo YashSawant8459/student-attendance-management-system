@@ -8,16 +8,22 @@ import java.util.List;
 
 public interface StudentRepository extends JpaRepository<Student, Integer> {
 
+    List<Student> findByActiveTrue();
+
+    List<Student> findByActiveTrueAndDepartmentAndYearAndSemester(
+            String department,
+            Integer year,
+            Integer semester
+    );
+
     List<Student> findByDepartmentAndYearAndSemester(
-        String department,
-        Integer year,
-        Integer semester
+            String department,
+            Integer year,
+            Integer semester
     );
 
     Student findByRollNumberAndEmail(
-        String rollNumber,
-        String email
+            String rollNumber,
+            String email
     );
-    // Find a student using their database ID
-    // JpaRepository already provides findById(), so no extra method is required.
 }

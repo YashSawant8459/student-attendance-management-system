@@ -16,6 +16,8 @@ public class Subject {
     private String department;
     private Integer year;
     private Integer semester;
+    @Column(nullable = false)
+private boolean active = true;
 
     public Integer getId() {
         return id;
@@ -63,5 +65,12 @@ public class Subject {
 
     public void setSemester(Integer semester) {
         this.semester = semester;
+    }
+    public boolean isActive() {
+        return active;
+    }
+    
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }

@@ -47,7 +47,7 @@ public class StudentController {
     @DeleteMapping("/{id}")
     public String deleteStudent(@PathVariable int id) {
         studentService.deleteStudent(id);
-        return "Student deleted successfully";
+        return "Student deactivated successfully";
     }
 
     @GetMapping("/group")

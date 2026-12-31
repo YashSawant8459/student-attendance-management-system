@@ -36,8 +36,9 @@ public class SubjectController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    public void deleteSubject(@PathVariable Integer id) {
-        subjectService.deleteSubject(id);
-    }
+@PreAuthorize("hasRole('ADMIN')")
+public String deleteSubject(@PathVariable Integer id) {
+    subjectService.deleteSubject(id);
+    return "Subject deactivated successfully";
+}
 }

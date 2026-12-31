@@ -45,12 +45,19 @@ public class AttendanceController {
                         HttpStatus.NOT_FOUND, "User not found"
                 ));
 
-        if (user.getStudent() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "Your account is not linked to a student record."
-            );
-        }
+                if (user.getStudent() == null) {
+                    throw new ResponseStatusException(
+                            HttpStatus.CONFLICT,
+                            "Your account is not linked to a student record."
+                    );
+                }
+                
+                if (!user.getStudent().isActive()) {
+                    throw new ResponseStatusException(
+                            HttpStatus.FORBIDDEN,
+                            "Your student account has been deactivated."
+                    );
+                }
 
         return attendanceService.getAttendanceByStudent(
                 user.getStudent().getId()

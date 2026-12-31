@@ -3,21 +3,28 @@ package com.example.studentmanagement.service;
 
 import com.example.studentmanagement.entity.Student;
 import com.example.studentmanagement.repository.StudentRepository;
-
+import com.example.studentmanagement.repository.AppUserRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
 
 @Service
 public class StudentService {
 
     private final StudentRepository studentRepository;
+    private final AppUserRepository appUserRepository;
 
-    public StudentService(StudentRepository studentRepository) {
+    public StudentService(
+            StudentRepository studentRepository,
+            AppUserRepository appUserRepository) {
         this.studentRepository = studentRepository;
+        this.appUserRepository = appUserRepository;
     }
 
     public List<Student> getAllStudents() {
-        return studentRepository.findAll();
+        return studentRepository.findByActiveTrue();
     }
 
     public Student addStudent(Student student) {
@@ -37,8 +44,13 @@ public class StudentService {
         return studentRepository.save(student);
     }
 
+    @Transactional
     public void deleteStudent(int id) {
-        studentRepository.deleteById(id);
+        Student student = studentRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Student not found"));
+    
+        student.setActive(false);
+        studentRepository.save(student);
     }
 
     public List<Student> getStudentsByAcademicGroup(
@@ -46,7 +58,7 @@ public class StudentService {
         Integer year,
         Integer semester) {
 
-    return studentRepository.findByDepartmentAndYearAndSemester(
+    return studentRepository.findByActiveTrueAndDepartmentAndYearAndSemester(
             department,
             year,
             semester

@@ -60,7 +60,7 @@ public class AttendanceService {
 
     public double getAttendancePercentage(Integer studentId, Integer subjectId) {
 
-        long totalLectures = lectureRepository.countBySubjectId(subjectId);
+        long totalLectures = lectureRepository.countBySubjectIdAndActiveTrue(subjectId);
 
         if (totalLectures == 0) {
             return 0.0;
@@ -81,7 +81,9 @@ public class AttendanceService {
 
         var lecture = lectureRepository.findById(request.getLectureId())
                 .orElseThrow(() -> new RuntimeException("Lecture not found"));
-
+                if (!lecture.isActive()) {
+                    throw new RuntimeException("Cannot mark attendance for a deactivated lecture");
+                }
         List<Attendance> records = new ArrayList<>();
         Set<Integer> processedStudentIds = new HashSet<>();
 
@@ -95,6 +97,9 @@ public class AttendanceService {
             Student student = studentRepository.findById(item.getStudentId())
                     .orElseThrow(() -> new RuntimeException("Student not found"));
 
+                    if (!student.isActive()) {
+                        throw new RuntimeException("Cannot mark attendance for a deactivated student");
+                    }
             if (!java.util.Objects.equals(
                     student.getDepartment(),
                     lecture.getSubject().getDepartment())
@@ -144,7 +149,7 @@ public class AttendanceService {
         Subject subject = lecture.getSubject();
 
         List<Student> students =
-                studentRepository.findByDepartmentAndYearAndSemester(
+        studentRepository.findByActiveTrueAndDepartmentAndYearAndSemester(
                         subject.getDepartment(),
                         subject.getYear(),
                         subject.getSemester()

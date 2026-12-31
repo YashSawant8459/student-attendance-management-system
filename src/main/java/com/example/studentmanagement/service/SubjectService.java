@@ -1,9 +1,9 @@
-
 package com.example.studentmanagement.service;
 
 import com.example.studentmanagement.entity.Subject;
 import com.example.studentmanagement.repository.SubjectRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -17,14 +17,20 @@ public class SubjectService {
     }
 
     public List<Subject> getAllSubjects() {
-        return subjectRepository.findAll();
+        return subjectRepository.findByActiveTrue();
     }
 
     public Subject addSubject(Subject subject) {
+        subject.setActive(true);
         return subjectRepository.save(subject);
     }
 
+    @Transactional
     public void deleteSubject(Integer id) {
-        subjectRepository.deleteById(id);
+        Subject subject = subjectRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Subject not found"));
+
+        subject.setActive(false);
+        subjectRepository.save(subject);
     }
 }

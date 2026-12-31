@@ -1,3 +1,4 @@
+
 package com.example.studentmanagement.security;
 
 import com.example.studentmanagement.entity.AppUser;
@@ -26,10 +27,18 @@ public class AppUserDetailsService implements UserDetailsService {
                 .orElseThrow(() ->
                     new UsernameNotFoundException("User not found"));
 
+        boolean enabled = true;
+
+        if (appUser.getRole().name().equals("STUDENT")) {
+            enabled = appUser.getStudent() != null
+                    && appUser.getStudent().isActive();
+        }
+
         return User.builder()
                 .username(appUser.getUsername())
                 .password(appUser.getPassword())
                 .roles(appUser.getRole().name())
+                .disabled(!enabled)
                 .build();
     }
 }

@@ -36,8 +36,9 @@ public class LectureController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
-    public void deleteLecture(@PathVariable Integer id) {
-        lectureService.deleteLecture(id);
-    }
+@PreAuthorize("hasAnyRole('ADMIN', 'TEACHER')")
+public String deleteLecture(@PathVariable Integer id) {
+    lectureService.deleteLecture(id);
+    return "Lecture deactivated successfully";
+}
 }

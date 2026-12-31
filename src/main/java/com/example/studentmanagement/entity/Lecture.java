@@ -28,7 +28,8 @@ public class Lecture {
     private Integer periodNumber;
     private LocalTime startTime;
     private LocalTime endTime;
-
+    @Column(nullable = false)
+private boolean active = true;
     public Integer getId() {
         return id;
     }
@@ -75,5 +76,12 @@ public class Lecture {
 
     public void setEndTime(LocalTime endTime) {
         this.endTime = endTime;
+    }
+    public boolean isActive() {
+        return active;
+    }
+    
+    public void setActive(boolean active) {
+        this.active = active;
     }
 }
